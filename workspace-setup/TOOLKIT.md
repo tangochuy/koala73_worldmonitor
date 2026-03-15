@@ -9,59 +9,53 @@
 
 ---
 
-## 1. MCP SERVERS (Installed & Verified)
+## 1. MCP SERVERS (Installed — All Tested & Working)
 
-These are confirmed installed and connected via `claude-code-config` repo.
+Confirmed installed via `claude-code-config` repo. All 6 started successfully and returned valid MCP protocol responses.
 
-| Server | Command | When to Use |
-|--------|---------|-------------|
-| `server-memory` | `npx -y @modelcontextprotocol/server-memory` | Store project notes, decisions, key findings that should survive between sessions |
-| `server-fetch` | `python -m mcp_server_fetch` | Documentation lookups, API testing, downloading web content |
-| `server-github` | `npx -y @modelcontextprotocol/server-github` | Repos, issues, PRs, code search — all GitHub operations |
-| `server-sequential-thinking` | `npx -y @modelcontextprotocol/server-sequential-thinking` | Architecture decisions, complex debugging, multi-step problem solving |
-| `server-exa` | `npx -y exa-mcp-server` | Research, market analysis, finding up-to-date information beyond training data |
-| `server-shadcn` | `npx -y shadcn-ui-mcp-server` | Building UIs with shadcn components in React, Vue, or Svelte |
+| Server | Command | Version | Test Result |
+|--------|---------|---------|-------------|
+| `server-memory` | `npx -y @modelcontextprotocol/server-memory` | v0.6.3 | PASS — Knowledge Graph MCP Server running |
+| `server-fetch` | `python -m mcp_server_fetch` | v1.26.0 | PASS — mcp-fetch running |
+| `server-github` | `npx -y @modelcontextprotocol/server-github` | v0.6.2 | PASS — GitHub MCP Server running (deprecated npm pkg, still works) |
+| `server-sequential-thinking` | `npx -y @modelcontextprotocol/server-sequential-thinking` | v0.2.0 | PASS — Sequential Thinking MCP Server running |
+| `server-exa` | `npx -y exa-mcp-server` | v3.1.9 | PASS — Smithery MCP connected (needs EXA_API_KEY for queries) |
+| `server-shadcn` | `npx -y shadcn-ui-mcp-server` | v0.1.0 | PASS — shadcn/ui MCP server running |
 
 ---
 
 ## 2. EXTERNAL MCP INTEGRATIONS (Available to Add)
 
-All endpoints verified as live. Require API keys or OAuth to connect.
+### Tested & Working (npm packages start successfully)
+| Plugin | Command | Version | Test Result | When to Use |
+|--------|---------|---------|-------------|-------------|
+| `playwright` | `npx @playwright/mcp@latest` | v0.0.68 | PASS — Playwright MCP running | Browser automation, E2E testing, web scraping |
+| `context7` | `npx @upstash/context7-mcp` | v2.1.4 | PASS — Context7 Documentation MCP running | Up-to-date library docs and code examples |
+| `lightpanda` | `gomcp` ([GitHub](https://github.com/lightpanda-io/gomcp)) | Go binary | AVAILABLE — GitHub releases exist | Headless browser for AI, faster than Chrome. SSE at `127.0.0.1:8081` |
 
-### Project Management & Collaboration
-| Plugin | Type | Endpoint | Status | When to Use |
-|--------|------|----------|--------|-------------|
-| `asana` | SSE | `https://mcp.asana.com/sse` | LIVE (401 = needs auth) | Task management, project tracking |
-| `linear` | HTTP | `https://mcp.linear.app/mcp` | LIVE (401 = needs auth) | Issue tracking, sprint management |
-| `slack` | HTTP | `https://mcp.slack.com/mcp` | LIVE (401 = needs OAuth) | Team messaging, notifications |
+### Tested — Package Exists, Needs Config
+| Plugin | Command | Version | Test Result | When to Use |
+|--------|---------|---------|-------------|-------------|
+| `firebase` | `npx firebase-tools@latest mcp` | v15.10.0 | TIMEOUT — large package, needs longer install | Firebase/GCP operations, hosting, auth |
+| `serena` | `uvx serena start-mcp-server` | v0.9.1 | FAIL — no executable entry point via uvx | Code understanding and navigation |
 
-### Code & Repos
-| Plugin | Type | Endpoint | Status | When to Use |
-|--------|------|----------|--------|-------------|
-| `github` | HTTP | `https://api.githubcopilot.com/mcp/` | LIVE (401 = needs token) | Advanced GitHub operations beyond gh CLI |
-| `greptile` | HTTP | `https://api.greptile.com/mcp` | LIVE (405 = needs API key) | AI-powered codebase search and understanding |
-
-### Backend & Infrastructure
-| Plugin | Type | Endpoint / Command | Status | When to Use |
-|--------|------|-------------------|--------|-------------|
-| `firebase` | CLI | `npx firebase-tools@latest mcp` | VERIFIED (npm v15.10.0) | Firebase/GCP operations, hosting, auth |
-| `supabase` | HTTP | `https://mcp.supabase.com/mcp` | LIVE (401 = needs auth) | Database, auth, storage, edge functions |
-| `stripe` | HTTP | `https://mcp.stripe.com` | LIVE (401 = needs auth) | Payments, subscriptions, invoicing |
-
-### Development Tools
-| Plugin | Type | Command | Status | When to Use |
-|--------|------|---------|--------|-------------|
-| `playwright` | CLI | `npx @playwright/mcp@latest` | VERIFIED (npm v0.0.68) | Browser automation, E2E testing, web scraping |
-| `lightpanda` | SSE/stdio | `gomcp` ([GitHub](https://github.com/lightpanda-io/gomcp)) | VERIFIED (Go binary) | Headless browser for AI — faster than Chrome headless, no GPU needed. SSE at `127.0.0.1:8081`. Install: `claude mcp add --transport sse lightpanda http://127.0.0.1:8081/sse` |
-| `context7` | CLI | `npx @upstash/context7-mcp` | VERIFIED (npm v2.1.4) | Up-to-date library documentation and code examples |
-| `serena` | CLI | `uvx serena start-mcp-server` | VERIFIED (npm v0.0.1) | Code understanding and navigation |
+### Endpoints Verified Live (need API keys/OAuth to connect)
+| Plugin | Endpoint | HTTP Status | What It Means |
+|--------|----------|-------------|---------------|
+| `asana` | `https://mcp.asana.com/sse` | 401 | Live — needs OAuth |
+| `linear` | `https://mcp.linear.app/mcp` | 401 | Live — needs OAuth |
+| `slack` | `https://mcp.slack.com/mcp` | 401 | Live — needs OAuth |
+| `github` | `https://api.githubcopilot.com/mcp/` | 401 | Live — needs `GITHUB_PERSONAL_ACCESS_TOKEN` |
+| `greptile` | `https://api.greptile.com/mcp` | 405 | Live — needs `GREPTILE_API_KEY` |
+| `supabase` | `https://mcp.supabase.com/mcp` | 401 | Live — needs auth |
+| `stripe` | `https://mcp.stripe.com` | 401 | Live — needs auth |
 
 ---
 
 ## 3. PLUGINS — Slash Commands
 
-Claude Code plugins are distributed via the Claude Code marketplace (built into the CLI).
-These are community plugins — install via `claude plugins add <name>` in Claude Code.
+Claude Code plugins are distributed via the built-in marketplace.
+**Cannot verify remotely** — run `claude plugins list` on your Windows PC to confirm.
 
 ### Development Workflow
 | Command | Plugin | What It Does |
@@ -109,7 +103,7 @@ These are community plugins — install via `claude plugins add <name>` in Claud
 | `example-plugin` | Plugin template/reference |
 
 ### Language Server Protocols (LSPs)
-These activate automatically when working with the corresponding language:
+Auto-activate when working with the corresponding language:
 
 | Plugin | Language |
 |--------|----------|
@@ -126,44 +120,42 @@ These activate automatically when working with the corresponding language:
 | `rust-analyzer-lsp` | Rust |
 | `swift-lsp` | Swift |
 
-> **Note**: Plugins are not in your `claude-code-config` repo. Run `claude plugins list` locally
-> to verify which are installed. Install new ones via `claude plugins add <name>`.
+> **To verify**: Run `claude plugins list` on your Windows PC.
 
 ---
 
 ## 4. CLAUDE.AI CONNECTORS (Web Interface Only)
 
-Available when using Claude through claude.ai or the Claude app — NOT in Claude Code.
-All API endpoints verified as live.
+Available through claude.ai — NOT in Claude Code. All API endpoints verified live.
 
-| Connector | API Endpoint | Status | What It Does |
-|-----------|-------------|--------|-------------|
-| Gmail | `gmail.googleapis.com` | LIVE | Read, search, draft emails |
-| Google Calendar | `googleapis.com/calendar` | LIVE | View, create, manage events |
-| Slack | `api.slack.com` | LIVE | Read channels, search messages, send messages |
-| Vercel | `api.vercel.com` | LIVE | Deploy projects, view deployments, manage domains |
-| Intercom | `api.intercom.io` | LIVE | Customer support data and conversations |
-| Context7 | via npm package | VERIFIED | Library documentation lookup |
-| Notion | `api.notion.com` | LIVE | Search, create, update pages and databases |
+| Connector | API Endpoint | HTTP Status | What It Does |
+|-----------|-------------|-------------|-------------|
+| Gmail | `gmail.googleapis.com` | 403 (needs OAuth) | Read, search, draft emails |
+| Google Calendar | `googleapis.com/calendar` | 403 (needs OAuth) | View, create, manage events |
+| Slack | `api.slack.com` | 302 (live) | Read channels, search messages, send messages |
+| Vercel | `api.vercel.com` | 308 (live) | Deploy projects, view deployments, manage domains |
+| Intercom | `api.intercom.io` | 302 (live) | Customer support data and conversations |
+| Context7 | npm package | PASS (v2.1.4) | Library documentation lookup |
+| Notion | `api.notion.com` | 302 (live) | Search, create, update pages and databases |
 
 ---
 
-## 5. CLI TOOLS AVAILABLE
+## 5. CLI TOOLS (Tested on this environment)
 
-Pre-approved in Claude Code permissions (from `settings.json`):
-
-| Tool | Use For |
-|------|---------|
-| `git` | Version control |
-| `gh` | GitHub CLI — PRs, issues, repos |
-| `npm` / `npx` | Node.js packages |
-| `node` | Run JavaScript |
-| `python` / `pip` | Python scripts and packages |
-| `curl` | HTTP requests |
-| `jq` | JSON processing |
-| `cat`, `ls`, `find`, `grep`, `rg` | File operations and search |
-| `mkdir`, `cp`, `mv`, `rm` | File management |
-| `echo`, `tree` | Output and directory visualization |
+| Tool | Version | Status |
+|------|---------|--------|
+| `git` | 2.43.0 | PASS |
+| `node` | 22.22.0 | PASS |
+| `npm` / `npx` | 10.9.4 | PASS |
+| `python3` | 3.11.14 | PASS |
+| `pip` | 24.0 | PASS |
+| `curl` | 8.5.0 | PASS |
+| `jq` | 1.7 | PASS |
+| `grep` | 3.11 | PASS |
+| `rg` (ripgrep) | 14.1.0 | PASS |
+| `cat`, `ls`, `find`, `mkdir`, `cp`, `mv`, `rm`, `echo` | coreutils | PASS |
+| `gh` | — | NOT on this server (available on your Windows PC) |
+| `tree` | — | NOT on this server (available on your Windows PC) |
 
 ---
 
@@ -172,20 +164,20 @@ Pre-approved in Claude Code permissions (from `settings.json`):
 | Task | First Choice | Fallback |
 |------|-------------|----------|
 | **Search the web** | `server-exa` | `server-fetch` + URL |
-| **Research a library/framework** | `context7` (if installed) | `server-exa` → docs site |
+| **Research a library/framework** | `context7` | `server-exa` → docs site |
 | **GitHub operations** | `gh` CLI | `server-github` MCP |
-| **Build a feature** | `/feature-dev` (if installed) | Manual implementation |
-| **Commit code** | `/commit` (if installed) | `git commit` manually |
-| **Review a PR** | `/code-review` (if installed) | Manual review |
+| **Build a feature** | `/feature-dev` (plugin) | Manual implementation |
+| **Commit code** | `/commit` (plugin) | `git commit` manually |
+| **Review a PR** | `/code-review` (plugin) | `pr-review-toolkit` agents |
 | **Debug complex problem** | `server-sequential-thinking` | Step-by-step in chat |
 | **Build UI components** | `frontend-design` + `server-shadcn` | Manual React/Tailwind |
-| **Browser testing** | `playwright` (if installed) | Manual testing |
-| **Database operations** | `supabase` or `firebase` (if installed) | Direct API calls |
-| **Payments** | `stripe` MCP (if installed) | Stripe API directly |
+| **Browser automation** | `playwright` MCP | `lightpanda` (headless) |
+| **Database operations** | `supabase` or `firebase` | Direct API calls |
+| **Payments** | `stripe` MCP | Stripe API directly |
 | **Persist important context** | `server-memory` | Update CLAUDE.md |
 | **Deploy to production** | Vercel connector (claude.ai) | `vercel` CLI |
-| **Project management** | `linear` or `asana` (if installed) | GitHub Issues |
-| **Team communication** | `slack` MCP (if installed) | Direct Slack |
+| **Project management** | `linear` or `asana` | GitHub Issues |
+| **Team communication** | `slack` MCP | Direct Slack |
 
 ---
 
