@@ -269,6 +269,43 @@ export interface SmartPollOptions {
   minIntervalMs?: number;
   onError?: (error: unknown) => void;
   visibilityDebounceMs?: number;
+  visibilityHub?: VisibilityHub;
+}
+
+export class VisibilityHub {
+  private listeners = new Set<() => void>();
+  private listening = false;
+  private handler: (() => void) | null = null;
+
+  subscribe(cb: () => void): () => void {
+    this.listeners.add(cb);
+    this.ensureListening();
+    return () => {
+      this.listeners.delete(cb);
+      if (this.listeners.size === 0) this.stopListening();
+    };
+  }
+
+  destroy(): void {
+    this.stopListening();
+    this.listeners.clear();
+  }
+
+  private ensureListening(): void {
+    if (this.listening || !hasVisibilityApi()) return;
+    this.handler = () => {
+      for (const cb of this.listeners) cb();
+    };
+    document.addEventListener('visibilitychange', this.handler);
+    this.listening = true;
+  }
+
+  private stopListening(): void {
+    if (!this.listening || !this.handler) return;
+    document.removeEventListener('visibilitychange', this.handler);
+    this.handler = null;
+    this.listening = false;
+  }
 }
 
 export interface SmartPollLoopHandle {
@@ -439,7 +476,10 @@ export function startSmartPollLoop(
     handleVisibilityChange();
   };
 
-  if (hasVisibilityApi()) {
+  let unsubVisibility: (() => void) | null = null;
+  if (opts.visibilityHub) {
+    unsubVisibility = opts.visibilityHub.subscribe(onVisibilityChange);
+  } else if (hasVisibilityApi()) {
     document.addEventListener('visibilitychange', onVisibilityChange);
   }
 
@@ -457,7 +497,10 @@ export function startSmartPollLoop(
       clearVisibilityDebounce();
       activeController?.abort();
       activeController = null;
-      if (hasVisibilityApi()) {
+      if (unsubVisibility) {
+        unsubVisibility();
+        unsubVisibility = null;
+      } else if (hasVisibilityApi()) {
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }
     },
