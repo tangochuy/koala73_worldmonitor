@@ -9,9 +9,9 @@
 
 ---
 
-## 1. MCP SERVERS (Active)
+## 1. MCP SERVERS (Installed & Verified)
 
-These are Model Context Protocol servers available to Claude Code. Use them via their capabilities.
+These are confirmed installed and connected via `claude-code-config` repo.
 
 | Server | Command | When to Use |
 |--------|---------|-------------|
@@ -24,9 +24,133 @@ These are Model Context Protocol servers available to Claude Code. Use them via 
 
 ---
 
-## 2. CLI TOOLS AVAILABLE
+## 2. EXTERNAL MCP INTEGRATIONS (Available to Add)
 
-Pre-approved in Claude Code permissions:
+All endpoints verified as live. Require API keys or OAuth to connect.
+
+### Project Management & Collaboration
+| Plugin | Type | Endpoint | Status | When to Use |
+|--------|------|----------|--------|-------------|
+| `asana` | SSE | `https://mcp.asana.com/sse` | LIVE (401 = needs auth) | Task management, project tracking |
+| `linear` | HTTP | `https://mcp.linear.app/mcp` | LIVE (401 = needs auth) | Issue tracking, sprint management |
+| `slack` | HTTP | `https://mcp.slack.com/mcp` | LIVE (401 = needs OAuth) | Team messaging, notifications |
+
+### Code & Repos
+| Plugin | Type | Endpoint | Status | When to Use |
+|--------|------|----------|--------|-------------|
+| `github` | HTTP | `https://api.githubcopilot.com/mcp/` | LIVE (401 = needs token) | Advanced GitHub operations beyond gh CLI |
+| `greptile` | HTTP | `https://api.greptile.com/mcp` | LIVE (405 = needs API key) | AI-powered codebase search and understanding |
+
+### Backend & Infrastructure
+| Plugin | Type | Endpoint / Command | Status | When to Use |
+|--------|------|-------------------|--------|-------------|
+| `firebase` | CLI | `npx firebase-tools@latest mcp` | VERIFIED (npm v15.10.0) | Firebase/GCP operations, hosting, auth |
+| `supabase` | HTTP | `https://mcp.supabase.com/mcp` | LIVE (401 = needs auth) | Database, auth, storage, edge functions |
+| `stripe` | HTTP | `https://mcp.stripe.com` | LIVE (401 = needs auth) | Payments, subscriptions, invoicing |
+
+### Development Tools
+| Plugin | Type | Command | Status | When to Use |
+|--------|------|---------|--------|-------------|
+| `playwright` | CLI | `npx @playwright/mcp@latest` | VERIFIED (npm v0.0.68) | Browser automation, E2E testing, web scraping |
+| `lightpanda` | SSE/stdio | `gomcp` ([GitHub](https://github.com/lightpanda-io/gomcp)) | VERIFIED (Go binary) | Headless browser for AI — faster than Chrome headless, no GPU needed. SSE at `127.0.0.1:8081`. Install: `claude mcp add --transport sse lightpanda http://127.0.0.1:8081/sse` |
+| `context7` | CLI | `npx @upstash/context7-mcp` | VERIFIED (npm v2.1.4) | Up-to-date library documentation and code examples |
+| `serena` | CLI | `uvx serena start-mcp-server` | VERIFIED (npm v0.0.1) | Code understanding and navigation |
+
+---
+
+## 3. PLUGINS — Slash Commands
+
+Claude Code plugins are distributed via the Claude Code marketplace (built into the CLI).
+These are community plugins — install via `claude plugins add <name>` in Claude Code.
+
+### Development Workflow
+| Command | Plugin | What It Does |
+|---------|--------|-------------|
+| `/commit` | commit-commands | Auto-generates commit message, stages files, creates commit |
+| `/push` | commit-commands | Pushes current branch to remote |
+| `/pr` | commit-commands | Creates a pull request with auto-generated description |
+| `/feature-dev` | feature-dev | Full 7-phase feature development workflow |
+| `/code-review` | code-review | Launches parallel agents to review a PR |
+
+### Code Quality
+| Command / Skill | Plugin | What It Does |
+|----------------|--------|-------------|
+| `code-simplifier` (agent) | code-simplifier | Simplifies and refines code for clarity |
+| `/hookify` | hookify | Create custom hooks to prevent unwanted AI behaviors |
+| `pr-review-toolkit` (6 agents) | pr-review-toolkit | Specialized review agents: test-coverage, error-handling, type-design, code-quality |
+| `security-guidance` (hooks) | security-guidance | Automatic security checks on code changes |
+
+### Project Management
+| Command / Skill | Plugin | What It Does |
+|----------------|--------|-------------|
+| `claude-md-improver` | claude-md-management | Audits CLAUDE.md files against current codebase |
+| `/revise-claude-md` | claude-md-management | Captures session learnings into CLAUDE.md |
+| `skill-creator` | skill-creator | Create new Claude Code skills from scratch |
+
+### Output Styles
+| Plugin | What It Does |
+|--------|-------------|
+| `explanatory-output-style` | Makes Claude explain its reasoning step by step |
+| `learning-output-style` | Formats output for learning/teaching contexts |
+
+### Frontend
+| Skill | Plugin | What It Does |
+|-------|--------|-------------|
+| `frontend-design` | frontend-design | Generates production-grade, distinctive UI code |
+
+### Other Dev Plugins
+| Plugin | What It Does |
+|--------|-------------|
+| `agent-sdk-dev` | Building AI agent SDKs |
+| `claude-code-setup` | Initial Claude Code configuration |
+| `playground` | Experimental sandbox |
+| `plugin-dev` | Developing new plugins |
+| `ralph-loop` | Review and loop iteration |
+| `example-plugin` | Plugin template/reference |
+
+### Language Server Protocols (LSPs)
+These activate automatically when working with the corresponding language:
+
+| Plugin | Language |
+|--------|----------|
+| `pyright-lsp` | Python |
+| `typescript-lsp` | TypeScript/JavaScript |
+| `clangd-lsp` | C/C++ |
+| `csharp-lsp` | C# |
+| `gopls-lsp` | Go |
+| `jdtls-lsp` | Java |
+| `kotlin-lsp` | Kotlin |
+| `lua-lsp` | Lua |
+| `php-lsp` | PHP |
+| `ruby-lsp` | Ruby |
+| `rust-analyzer-lsp` | Rust |
+| `swift-lsp` | Swift |
+
+> **Note**: Plugins are not in your `claude-code-config` repo. Run `claude plugins list` locally
+> to verify which are installed. Install new ones via `claude plugins add <name>`.
+
+---
+
+## 4. CLAUDE.AI CONNECTORS (Web Interface Only)
+
+Available when using Claude through claude.ai or the Claude app — NOT in Claude Code.
+All API endpoints verified as live.
+
+| Connector | API Endpoint | Status | What It Does |
+|-----------|-------------|--------|-------------|
+| Gmail | `gmail.googleapis.com` | LIVE | Read, search, draft emails |
+| Google Calendar | `googleapis.com/calendar` | LIVE | View, create, manage events |
+| Slack | `api.slack.com` | LIVE | Read channels, search messages, send messages |
+| Vercel | `api.vercel.com` | LIVE | Deploy projects, view deployments, manage domains |
+| Intercom | `api.intercom.io` | LIVE | Customer support data and conversations |
+| Context7 | via npm package | VERIFIED | Library documentation lookup |
+| Notion | `api.notion.com` | LIVE | Search, create, update pages and databases |
+
+---
+
+## 5. CLI TOOLS AVAILABLE
+
+Pre-approved in Claude Code permissions (from `settings.json`):
 
 | Tool | Use For |
 |------|---------|
@@ -43,21 +167,29 @@ Pre-approved in Claude Code permissions:
 
 ---
 
-## 3. DECISION MATRIX — Which Tool for Which Job
+## 6. DECISION MATRIX — Which Tool for Which Job
 
 | Task | First Choice | Fallback |
 |------|-------------|----------|
 | **Search the web** | `server-exa` | `server-fetch` + URL |
-| **Research a library/framework** | `server-exa` → docs site | `server-fetch` + URL |
+| **Research a library/framework** | `context7` (if installed) | `server-exa` → docs site |
 | **GitHub operations** | `gh` CLI | `server-github` MCP |
-| **Commit code** | `git commit` | — |
+| **Build a feature** | `/feature-dev` (if installed) | Manual implementation |
+| **Commit code** | `/commit` (if installed) | `git commit` manually |
+| **Review a PR** | `/code-review` (if installed) | Manual review |
 | **Debug complex problem** | `server-sequential-thinking` | Step-by-step in chat |
-| **Build UI components** | `server-shadcn` | Manual React/Tailwind |
+| **Build UI components** | `frontend-design` + `server-shadcn` | Manual React/Tailwind |
+| **Browser testing** | `playwright` (if installed) | Manual testing |
+| **Database operations** | `supabase` or `firebase` (if installed) | Direct API calls |
+| **Payments** | `stripe` MCP (if installed) | Stripe API directly |
 | **Persist important context** | `server-memory` | Update CLAUDE.md |
+| **Deploy to production** | Vercel connector (claude.ai) | `vercel` CLI |
+| **Project management** | `linear` or `asana` (if installed) | GitHub Issues |
+| **Team communication** | `slack` MCP (if installed) | Direct Slack |
 
 ---
 
-## 4. ENVIRONMENT NOTES
+## 7. ENVIRONMENT NOTES
 
 - **OS**: Windows 11 with Git Bash (MINGW64)
 - **Package managers**: winget, Chocolatey, npm, pip
@@ -71,7 +203,7 @@ Pre-approved in Claude Code permissions:
 
 ---
 
-## 5. CONFIG MANAGEMENT
+## 8. CONFIG MANAGEMENT
 
 Config is backed up to GitHub: `https://github.com/Bigwar6868/claude-code-config`
 
@@ -83,29 +215,11 @@ Config is backed up to GitHub: `https://github.com/Bigwar6868/claude-code-config
 
 ---
 
-## 6. NOT YET INSTALLED
-
-The following could be added to enhance capabilities. Run `scripts/discover.sh` to find more.
-
-**Plugins** (install via Claude Code marketplace):
-- commit-commands (`/commit`, `/push`, `/pr`)
-- feature-dev (`/feature-dev`)
-- code-review (`/code-review`)
-
-**External MCP integrations** (require API keys):
-- playwright (browser automation)
-- context7 (library docs)
-- supabase (database)
-- stripe (payments)
-
-**Claude.ai connectors** (web interface only):
-- Gmail, Google Calendar, Slack, Vercel, Notion
-
----
-
-## 7. HOW TO UPDATE THIS FILE
+## 9. HOW TO UPDATE THIS FILE
 
 When installing new MCP servers, plugins, or tools:
 1. Add them to the appropriate section above
-2. Run `scripts/sync.sh` to backup config
-3. Update the Decision Matrix if the new tool is a better fit for any task
+2. Include the connection type and URL/command
+3. Write a clear "When to Use" description
+4. Update the Decision Matrix if the new tool is a better fit for any task
+5. Run `scripts/sync.sh` to backup config
