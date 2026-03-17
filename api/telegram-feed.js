@@ -47,6 +47,23 @@ export default async function handler(req) {
       }
     } catch {}
 
+    // Wrap non-JSON error responses in a JSON envelope (e.g. HTML 502 pages)
+    const upstreamCt = (response.headers.get('content-type') || '').toLowerCase();
+    const isJsonResponse = upstreamCt.includes('application/json');
+    if (!response.ok && !isJsonResponse) {
+      return new Response(JSON.stringify({
+        error: 'Upstream error',
+        status: response.status,
+      }), {
+        status: response.status,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          ...corsHeaders,
+        },
+      });
+    }
+
     return new Response(body, {
       status: response.status,
       headers: {
